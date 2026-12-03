@@ -338,29 +338,45 @@ Se complementan: **Thymeleaf genera** la página y los fragmentos; **HTMX los pi
 ### Ejercicio 2 — Catálogo de cosméticos (React)
 
 **a) Wireframe / componentes y páginas**
+
+Son **dos páginas** (dos pantallas, cada una con su ruta). Navbar y Footer se repiten en las dos.
+
+**Página 1 — Catálogo (página principal), ruta `/`**
 ```
 ┌─────────────────────────────────────┐
-│ Navbar  [Logo]  Catálogo            │  ← componente Navbar (Link)
+│ Navbar  [Logo]  Catálogo            │  ← Navbar (Link)
 ├─────────────────────────────────────┤
-│ Página Catálogo (/)                 │
 │  ┌───────┐ ┌───────┐ ┌───────┐      │
 │  │ img   │ │ img   │ │ img   │      │  ← ListaProductos
 │  │nombre │ │nombre │ │nombre │      │     → ProductoCard x N
 │  │$precio│ │$precio│ │$precio│      │
 │  │desc.  │ │desc.  │ │desc.  │      │
-│  │[Ver]  │ │[Ver]  │ │[Ver]  │      │
+│  │[Ver]  │ │[Ver]  │ │[Ver]  │      │  ← Link a /producto/:id
 │  └───────┘ └───────┘ └───────┘      │
 │  (mientras carga: "Cargando...")    │  ← Cargando
 ├─────────────────────────────────────┤
-│ Página Detalle (/producto/:id)      │
-│  [imagen grande] nombre, precio,    │  ← Producto / DetalleProducto
-│  descripción completa  [Volver]     │
+│ Footer                              │
+└─────────────────────────────────────┘
+```
+
+**Página 2 — Detalle del producto, ruta `/producto/:id`**
+```
+┌─────────────────────────────────────┐
+│ Navbar  [Logo]  Catálogo            │  ← Navbar (Link)
+├─────────────────────────────────────┤
+│  ┌──────────┐  Nombre               │
+│  │  imagen  │  $precio              │  ← Producto
+│  │  grande  │  Descripción completa │
+│  └──────────┘                       │
+│  [← Volver al catálogo]             │  ← Link a /
 ├─────────────────────────────────────┤
 │ Footer                              │
 └─────────────────────────────────────┘
 ```
 - **Páginas**: `Catalogo` y `DetalleProducto`.
-- **Componentes**: `Navbar`, `ListaProductos`, `ProductoCard` (o `Producto`), `Cargando`, `Footer`.
+- **Componentes**: `Navbar`, `ListaProductos`, `ProductoCard`, `Producto`, `Cargando`, `Footer`.
+
+> **Dos páginas, pero una SPA.** Hay dos páginas para el usuario (dos pantallas con distinta URL), pero un solo documento HTML (`index.html`). React Router cambia el componente que se muestra según la URL **sin recargar el documento**, y así se cumple el requerimiento b). Si piden "justificar por qué es SPA si tiene dos páginas", la respuesta es esa.
 
 **b) Estructura mínima**
 ```
