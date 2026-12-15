@@ -6,7 +6,13 @@
  *   - data-metodo="PUT" | "DELETE" -> atributo del <form> (HTML solo admite GET y POST)
  *   - action="/api/socios/1"       -> URL del endpoint
  * Estas funciones solo ejecutan lo que dice el HTML.
+ *
+ * CORS: el front (localhost:5173) y el back (localhost:8080) son origenes distintos. Los pedidos
+ * van directo al back, y es el back quien autoriza este origen (CorsConfig en Spring).
  */
+
+/** Direccion del back. Se puede cambiar con VITE_API_URL en el archivo .env. */
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 /** Metodo HTTP declarado en el formulario. */
 export function metodoDe(form) {
@@ -45,12 +51,22 @@ export function obtener(url) {
   return pedir(url, { method: "GET", headers: { Accept: "application/json" } });
 }
 
+/** POST con un objeto como JSON, para pedidos que no salen de un formulario (ej: el login). */
+export function enviarJson(url, datos) {
+  return pedir(url, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+}
+
 const ERROR_DEL_SERVIDOR = "El servidor no pudo procesar el pedido. Revisá que los datos no estén repetidos e intentá de nuevo.";
 
 async function pedir(url, opciones) {
   let respuesta;
   try {
-    respuesta = await fetch(url, opciones);
+    // Las paginas declaran rutas relativas ("/api/socios"); aca se les agrega la direccion del back.
+    respuesta = await fetch(API_URL + url, opciones);
   } catch {
     throw new Error("No se pudo conectar con el servidor. Verificá que el backend esté corriendo.");
   }

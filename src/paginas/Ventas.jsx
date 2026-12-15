@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { enviar } from "../js/api.js";
 import { FORMAS_DE_PAGO, estaPagada, listarVentas, ordenarPorFecha } from "../js/ventas.js";
+import { resumenDelPago } from "../js/pagos.js";
 import { formatoFechaHora, formatoPrecio } from "../js/formatos.js";
 import { hayStock, listarProductos } from "../js/productos.js";
 import { listarSociosActivos } from "../js/socios.js";
@@ -10,6 +11,7 @@ import useDatos from "../hooks/useDatos.js";
 import useMensaje from "../hooks/useMensaje.js";
 import useTitulo from "../hooks/useTitulo.js";
 import Campo from "../componentes/Campo.jsx";
+import DatosDelPago from "../componentes/DatosDelPago.jsx";
 import Estado from "../componentes/Estado.jsx";
 import Mensaje from "../componentes/Mensaje.jsx";
 import Tabla from "../componentes/Tabla.jsx";
@@ -78,7 +80,9 @@ export default function Ventas() {
         cantidad: Number(cantidad),
         pagada: estaPagada(pago),
       };
-      setVenta({ ...(await enviar(form, datosVenta)), formaDePago: pago });
+      // El resumen ("Tarjeta terminada en 1111") se lee antes de enviar: solo se usa en el comprobante.
+      const detallePago = resumenDelPago(form, pago);
+      setVenta({ ...(await enviar(form, datosVenta)), formaDePago: pago, detallePago });
       ventas.recargar();
     } catch (err) {
       avisarError(err.message);
@@ -193,6 +197,9 @@ export default function Ventas() {
                   </label>
                 ))}
               </fieldset>
+
+              {/* Tarjeta o transferencia: datos extra que se validan pero no se envian al back */}
+              <DatosDelPago medio={pago} prefijo="venta" />
 
               <p className="total" aria-live="polite">
                 Total: {formatoPrecio(total)}

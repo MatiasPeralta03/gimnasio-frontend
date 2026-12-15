@@ -1,6 +1,6 @@
 /* Logica de Socios: consultas al backend, filtros y datos listos para mostrar. */
 import { obtener } from "./api.js";
-import { formatoFecha, formatoPrecio } from "./formatos.js";
+import { formatoFecha, formatoPrecio, formatoTelefono } from "./formatos.js";
 import { nombreDeMedioPago, nombreDeMembresia } from "./membresias.js";
 
 export const listarSocios = () => obtener("/api/socios");
@@ -36,7 +36,7 @@ export function datosDetalleSocio(s) {
     ["DNI", s.dni],
     ["Nombre", nombreCompleto(s)],
     ["Email", s.email],
-    ["Teléfono", s.telefono],
+    ["Teléfono", formatoTelefono(s.telefono) || "-"],
     ["Membresía", nombreDeMembresia(s.membresia)],
     ["Medio de pago", nombreDeMedioPago(s.medioPago)],
     ["Deuda", formatoPrecio(s.deuda)],

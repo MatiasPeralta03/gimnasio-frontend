@@ -96,7 +96,7 @@ Antes: MySQL y el back corriendo, `npm run dev`, y al menos un producto con stoc
 | ¿Dónde se llama al back? | Solo en `js/api.js`. Las páginas llaman a sus funciones (`obtener`, `enviar`) |
 | ¿Cómo sabe qué método y URL usar? | Los declara el formulario: `method`, `action` y `data-metodo` para PUT y DELETE, porque HTML solo admite GET y POST |
 | ¿Qué es `async/await`? | `fetch` devuelve una promesa; `await` espera la respuesta sin bloquear la página |
-| ¿Qué es CORS y cómo lo resolvieron? | El navegador bloquea pedidos entre orígenes distintos (`:5173` y `:8080`). Usamos el proxy de Vite: para el navegador todo es el mismo origen. En producción se usaría una `CorsConfig` en Spring (como en TodoList) o se servirían los archivos de `dist/` desde Spring |
+| ¿Qué es CORS y cómo lo resolvieron? | El navegador bloquea pedidos entre orígenes distintos (`:5173` y `:8080`). Como se vio en clase: el back tiene una `CorsConfig` (un `WebMvcConfigurer`) que registra `http://localhost:5173` como origen permitido para `/api/**` con GET, POST, PUT y DELETE. El front le pide directo a `http://localhost:8080` (`API_URL` en `js/api.js`), sin proxy de Vite |
 | ¿Y si el back está en otra máquina? | Se cambia `BACKEND_URL` en el `.env`, sin tocar código |
 | ¿Qué formato usan? | JSON. Fechas `2026-11-20T18:00:00`, montos como número, enums en mayúsculas (ver FRONTEND.md, sección 4) |
 | ¿Cómo manejan los errores? | El back responde con un `ProblemDetail`; `api.js` muestra su `detail` (404 si no existe, 409 si se rompe una regla). Si no hay conexión: "No se pudo conectar" con Reintentar. Si es un 500: un mensaje entendible |

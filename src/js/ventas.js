@@ -6,6 +6,7 @@ export const listarVentas = () => obtener("/api/ventas");
 export const FORMAS_DE_PAGO = [
   { valor: "EFECTIVO", nombre: "Efectivo", pagada: true },
   { valor: "TRANSFERENCIA", nombre: "Transferencia", pagada: true },
+  { valor: "TARJETA", nombre: "Tarjeta", pagada: true },
   { valor: "DEUDA", nombre: "Anotar en la cuenta del socio", pagada: false },
 ];
 

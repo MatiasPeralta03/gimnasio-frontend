@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { iniciarSesion } from "../js/sesion.js";
 import { validarFormulario } from "../js/validaciones.js";
 import useTitulo from "../hooks/useTitulo.js";
@@ -15,23 +15,27 @@ export default function Login({ sesion, onLogin }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mensaje, setMensaje] = useState({ texto: "", error: false });
+  const [enviando, setEnviando] = useState(false);
   // RutaProtegida manda aca la pantalla que se queria abrir (ej: /socios).
   const destino = location.state?.desde || "/";
 
   // Si ya hay una sesion abierta, no tiene sentido mostrar el formulario.
   if (sesion) return <Navigate to={destino} replace />;
 
-  function ingresar(e) {
+  async function ingresar(e) {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!validarFormulario(form)) return;
+    if (enviando || !validarFormulario(form)) return;
+    setEnviando(true);
     try {
-      onLogin(iniciarSesion(form.elements.usuario.value, form.elements.password.value));
+      // El back valida usuario y contraseña (POST /api/auth/login).
+      onLogin(await iniciarSesion(form.elements.usuario.value, form.elements.password.value));
       navigate(destino, { replace: true });
     } catch (err) {
       setMensaje({ texto: err.message, error: true });
       form.elements.password.value = "";
       form.elements.password.focus();
+      setEnviando(false);
     }
   }
 
@@ -59,10 +63,15 @@ export default function Login({ sesion, onLogin }) {
           data-mensaje-error="Escribí tu contraseña."
         />
         <div className="botonera">
-          <button type="submit">Ingresar</button>
+          <button type="submit" disabled={enviando}>
+            {enviando ? "Ingresando..." : "Ingresar"}
+          </button>
         </div>
       </form>
-      <p className="ayuda">Usuarios de prueba: admin / admin123 (administrador) y empleado / empleado123.</p>
+      <p>
+        <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+      </p>
+      <p className="ayuda">Primer ingreso: admin / admin123 (el back crea este administrador si no hay empleados).</p>
     </section>
   );
 }

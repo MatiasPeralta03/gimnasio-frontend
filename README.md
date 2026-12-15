@@ -13,7 +13,9 @@ que consume la API REST del back-end en Spring Boot, que está en otro repositor
 
 ## Cómo levantarlo
 
-Necesita **Node.js 20** o superior y el back-end corriendo en el puerto 8080.
+Necesita **Node.js 20** o superior y el back-end (rama `nachoBack` o posterior) corriendo en el puerto 8080.
+El front le pide los datos directo al back; el back autoriza `http://localhost:5173` con su `CorsConfig`.
+Si no hay empleados cargados, el back crea el usuario **admin / admin123** para el primer ingreso.
 
 ```bash
 npm install
@@ -22,7 +24,8 @@ npm run dev
 
 Abrir **http://localhost:5173**.
 
-Para apuntar a un back-end en otro equipo, copiar `.env.example` como `.env` y cambiar `BACKEND_URL`.
+Para apuntar a un back-end en otro equipo, copiar `.env.example` como `.env` y cambiar `VITE_API_URL`
+(ese back tiene que autorizar el origen del front en su `CorsConfig`).
 
 ## Pantallas
 

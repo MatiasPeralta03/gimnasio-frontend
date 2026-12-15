@@ -1,6 +1,7 @@
 import Campo from "./Campo.jsx";
 import { MEDIOS_PAGO, MEMBRESIAS } from "../js/membresias.js";
-import { PATRON_DNI, PATRON_NOMBRE, PATRON_TELEFONO } from "../js/validaciones.js";
+import CampoTelefono from "./CampoTelefono.jsx";
+import { PATRON_DNI, PATRON_NOMBRE } from "../js/validaciones.js";
 
 /** Campos del formulario de socio (se usan en el alta y en la edicion). "prefijo" evita ids repetidos. */
 export default function CamposSocio({ prefijo, socio = {}, conDni = false }) {
@@ -53,18 +54,7 @@ export default function CamposSocio({ prefijo, socio = {}, conDni = false }) {
         ayuda="Ejemplo: nombre@correo.com"
         data-mensaje-error="Escribí un email válido, por ejemplo nombre@correo.com."
       />
-      <Campo
-        id={prefijo + "-telefono"}
-        etiqueta="Teléfono"
-        name="telefono"
-        type="tel"
-        pattern={PATRON_TELEFONO}
-        maxLength={30}
-        defaultValue={socio.telefono ?? ""}
-        autoComplete="tel"
-        ayuda="Opcional. Solo números, espacios, + y guiones."
-        data-mensaje-error="El teléfono debe tener entre 8 y 20 caracteres: números, espacios, + o guiones."
-      />
+      <CampoTelefono id={prefijo + "-telefono"} valor={socio.telefono} />
       <Campo id={prefijo + "-membresia"} etiqueta="Membresía" as="select" name="membresia" required defaultValue={socio.membresia ?? "MENSUAL"}>
         {MEMBRESIAS.map((m) => (
           <option key={m.valor} value={m.valor}>

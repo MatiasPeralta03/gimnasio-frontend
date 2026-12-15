@@ -1,6 +1,6 @@
 /* Logica de Empleados. */
 import { obtener } from "./api.js";
-import { formatoFecha } from "./formatos.js";
+import { formatoFecha, formatoTelefono } from "./formatos.js";
 
 export const listarEmpleados = () => obtener("/api/empleados");
 export const obtenerEmpleado = (id) => obtener("/api/empleados/" + id);
@@ -13,7 +13,7 @@ export function datosDetalleEmpleado(e) {
     ["DNI", e.dni],
     ["Nombre", e.nombre + " " + e.apellido],
     ["Email", e.email],
-    ["Teléfono", e.telefono],
+    ["Teléfono", formatoTelefono(e.telefono) || "-"],
     ["Usuario", e.usuario],
     ["Rol", nombreRol(e.rol)],
     ["Estado", e.activo ? "Activo" : "Baja"],

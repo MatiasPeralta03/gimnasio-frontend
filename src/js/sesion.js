@@ -1,31 +1,30 @@
 /*
- * Login y roles (solo del lado del front).
+ * Login, recuperacion de contraseña y roles.
  *
- * El back no tiene un endpoint de login y no devuelve las contraseñas de los empleados,
- * asi que para la demo los usuarios se definen aca. Es una SIMULACION: cualquiera que lea
- * este archivo ve las contraseñas. En un sistema real el back valida usuario y contraseña
- * (POST /api/auth/login) y devuelve un token; el front solo guarda ese token.
+ * El back valida usuario y contraseña contra la tabla de empleados (POST /api/auth/login)
+ * y devuelve el empleado sin la contraseña. El front guarda solo lo necesario para mostrar
+ * quien esta conectado y que pantallas puede ver.
  *
  * Roles (los mismos del enum RolEmpleado del back):
  *   - ADMIN:    ve todas las pantallas, incluida Empleados.
  *   - EMPLEADO: ve todo menos Empleados.
  */
-
-export const USUARIOS_DEMO = [
-  { usuario: "admin", password: "admin123", nombre: "Administrador", rol: "ADMIN" },
-  { usuario: "empleado", password: "empleado123", nombre: "Empleado", rol: "EMPLEADO" },
-];
+import { enviarJson, obtener } from "./api.js";
 
 const CLAVE = "sesion";
 
 /**
- * Busca el usuario y compara la contraseña. Si coinciden devuelve la sesion
- * ({ usuario, nombre, rol }, sin la contraseña) y la guarda; si no, lanza un Error.
+ * Pide el login al back. Si los datos son correctos devuelve la sesion
+ * ({ id, usuario, nombre, rol }) y la guarda; si no, lanza un Error con el mensaje del back.
  */
-export function iniciarSesion(usuario, password) {
-  const encontrado = USUARIOS_DEMO.find((u) => u.usuario === usuario.trim() && u.password === password);
-  if (!encontrado) throw new Error("Usuario o contraseña incorrectos.");
-  const sesion = { usuario: encontrado.usuario, nombre: encontrado.nombre, rol: encontrado.rol };
+export async function iniciarSesion(usuario, password) {
+  const empleado = await enviarJson("/api/auth/login", { usuario: usuario.trim(), password });
+  const sesion = {
+    id: empleado.id,
+    usuario: empleado.usuario,
+    nombre: empleado.nombre + " " + empleado.apellido,
+    rol: empleado.rol,
+  };
   // sessionStorage: la sesion sobrevive a recargar la pagina, pero se borra al cerrar la pestaña.
   try {
     sessionStorage.setItem(CLAVE, JSON.stringify(sesion));
@@ -33,6 +32,17 @@ export function iniciarSesion(usuario, password) {
     // si el navegador no deja guardar, la sesion dura hasta recargar
   }
   return sesion;
+}
+
+/** Recuperacion, paso 1: la pregunta de seguridad del usuario. */
+export async function obtenerPregunta(usuario) {
+  const respuesta = await obtener("/api/auth/pregunta?usuario=" + encodeURIComponent(usuario.trim()));
+  return respuesta.pregunta;
+}
+
+/** Recuperacion, paso 2: si la respuesta es correcta, el back guarda la contraseña nueva. */
+export function recuperarPassword(usuario, respuesta, nuevaPassword) {
+  return enviarJson("/api/auth/recuperar", { usuario: usuario.trim(), respuesta, nuevaPassword });
 }
 
 /** Sesion guardada, o null si nadie inicio sesion. */

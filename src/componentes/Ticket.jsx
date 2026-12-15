@@ -15,6 +15,12 @@ export default function Ticket({ venta }) {
         Socio: {venta.socioNombre}
         <br />
         Pago: {nombreFormaDePago(venta.formaDePago)}
+        {venta.detallePago && (
+          <>
+            <br />
+            {venta.detallePago}
+          </>
+        )}
       </p>
       <table>
         <caption className="solo-lectores">Detalle de la venta</caption>

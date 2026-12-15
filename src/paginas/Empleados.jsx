@@ -2,7 +2,8 @@ import { useState } from "react";
 import { enviar } from "../js/api.js";
 import { datosDetalleEmpleado, listarEmpleados, nombreRol, obtenerEmpleado } from "../js/empleados.js";
 import { formatoFecha } from "../js/formatos.js";
-import { PATRON_DNI, PATRON_NOMBRE, PATRON_TELEFONO, PATRON_USUARIO, validarFormulario } from "../js/validaciones.js";
+import { PATRON_DNI, PATRON_NOMBRE, PATRON_TEXTO, PATRON_USUARIO, validarFormulario } from "../js/validaciones.js";
+import CampoTelefono from "../componentes/CampoTelefono.jsx";
 import useDatos from "../hooks/useDatos.js";
 import useMensaje from "../hooks/useMensaje.js";
 import useTitulo from "../hooks/useTitulo.js";
@@ -42,20 +43,34 @@ function CamposEmpleado({ prefijo, empleado = {}, conCredenciales = false }) {
         defaultValue={empleado.email}
         data-mensaje-error="Escribí un email válido, por ejemplo nombre@correo.com."
       />
-      <Campo
-        id={prefijo + "-telefono"}
-        etiqueta="Teléfono"
-        name="telefono"
-        type="tel"
-        pattern={PATRON_TELEFONO}
-        defaultValue={empleado.telefono ?? ""}
-        ayuda="Opcional."
-        data-mensaje-error="El teléfono debe tener entre 8 y 20 caracteres: números, espacios, + o guiones."
-      />
+      <CampoTelefono id={prefijo + "-telefono"} valor={empleado.telefono} />
       <Campo id={prefijo + "-rol"} etiqueta="Rol" as="select" name="rol" required defaultValue={empleado.rol ?? "EMPLEADO"}>
         <option value="EMPLEADO">Empleado</option>
         <option value="ADMIN">Administrador</option>
       </Campo>
+      {/* Pregunta de seguridad: para recuperar la contraseña. Obligatoria en el alta; en la edicion, opcional. */}
+      <Campo
+        id={prefijo + "-pregunta"}
+        etiqueta="Pregunta de seguridad"
+        name="preguntaSeguridad"
+        required={conCredenciales}
+        pattern={PATRON_TEXTO}
+        maxLength={150}
+        autoComplete="off"
+        ayuda={conCredenciales ? "Ejemplo: ¿Cómo se llamaba tu primera mascota?" : "Completá pregunta y respuesta solo si querés cambiarlas."}
+        data-mensaje-error="Escribí una pregunta de seguridad."
+      />
+      <Campo
+        id={prefijo + "-respuesta"}
+        etiqueta="Respuesta de seguridad"
+        name="respuestaSeguridad"
+        required={conCredenciales}
+        pattern={PATRON_TEXTO}
+        maxLength={100}
+        autoComplete="off"
+        ayuda="No distingue mayúsculas. Se pide para recuperar la contraseña."
+        data-mensaje-error="Escribí la respuesta a la pregunta de seguridad."
+      />
       {conCredenciales && (
         <>
           <Campo
@@ -111,6 +126,11 @@ export default function Empleados() {
 
   function modificar(e) {
     e.preventDefault();
+    const { preguntaSeguridad, respuestaSeguridad } = e.currentTarget.elements;
+    // Para cambiar la pregunta de seguridad hacen falta las dos: si se completa una sola, la otra es obligatoria.
+    const cambiaPregunta = preguntaSeguridad.value.trim() !== "" || respuestaSeguridad.value.trim() !== "";
+    preguntaSeguridad.required = cambiaPregunta;
+    respuestaSeguridad.required = cambiaPregunta;
     if (!validarFormulario(e.currentTarget)) return;
     ejecutar(() => enviar(e.currentTarget), "Empleado actualizado.", () => {
       setEditando(null);

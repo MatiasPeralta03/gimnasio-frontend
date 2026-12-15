@@ -5,6 +5,7 @@ import Pie from "./componentes/Pie.jsx";
 import RutaProtegida from "./componentes/RutaProtegida.jsx";
 import Inicio from "./paginas/Inicio.jsx";
 import Login from "./paginas/Login.jsx";
+import Recuperar from "./paginas/Recuperar.jsx";
 import Socios from "./paginas/Socios.jsx";
 import Clases from "./paginas/Clases.jsx";
 import Productos from "./paginas/Productos.jsx";
@@ -55,6 +56,7 @@ export default function App() {
           {/* Publicas */}
           <Route path="/" element={<Inicio />} />
           <Route path="/login" element={<Login sesion={sesion} onLogin={setSesion} />} />
+          <Route path="/recuperar" element={<Recuperar />} />
           <Route path="/acerca" element={<Acerca />} />
           <Route path="/politicas" element={<Politicas />} />
           {/* Con sesion */}

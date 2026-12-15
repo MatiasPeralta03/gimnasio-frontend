@@ -12,6 +12,7 @@ export const MEMBRESIAS = [
 export const MEDIOS_PAGO = [
   { valor: "EFECTIVO", nombre: "Efectivo" },
   { valor: "TRANSFERENCIA", nombre: "Transferencia" },
+  { valor: "TARJETA", nombre: "Tarjeta" },
 ];
 
 export const nombreDeMembresia = (valor) => MEMBRESIAS.find((m) => m.valor === valor)?.nombre ?? valor;

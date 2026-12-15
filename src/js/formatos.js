@@ -52,3 +52,24 @@ export function enAniosParaInput(anios) {
 
 /** Un <input type="datetime-local"> da "2026-10-05T18:00"; el backend espera segundos ("...:00"). */
 export const paraBackend = (valor) => (valor && valor.length === 16 ? valor + ":00" : valor);
+
+/**
+ * Telefono argentino de 10 numeros (codigo de area sin 0 + numero sin 15), formateado mientras se escribe:
+ *   - Area 11 (AMBA):        "1112345678" -> "11 1234-5678"
+ *   - Area de 3 numeros:     "3511234567" -> "351 123-4567"
+ * Acepta que se pegue con +54, 9, 0 adelante o con guiones y espacios: se limpian.
+ */
+export function formatoTelefono(valor) {
+  let digitos = String(valor ?? "").replace(/\D/g, "");
+  // Ningun codigo de area argentino empieza con 0, 5 ni 9: si aparecen adelante son prefijos
+  // (0 de larga distancia, 54 del pais, 9 de celular) y se sacan, aunque se tipeen de a uno.
+  if (digitos.startsWith("54")) digitos = digitos.slice(2);
+  digitos = digitos.replace(/^[09]+/, "");
+  digitos = digitos.slice(0, 10);
+
+  const largoArea = digitos.startsWith("11") ? 2 : 3;
+  const area = digitos.slice(0, largoArea);
+  const medio = digitos.slice(largoArea, 6);
+  const final = digitos.slice(6);
+  return area + (medio ? " " + medio : "") + (final ? "-" + final : "");
+}
